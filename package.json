@@ -1,0 +1,1 @@
+{"description":"Porta de entrada do endereço curto mundo-app.onrender.com do MUNDO APP (proxy para o serviço principal, mesmos dados)","engines":{"node":">=18"},"main":"server.js","name":"mundo-app-endereco","scripts":{"start":"node server.js"},"version":"1.0.0"}
