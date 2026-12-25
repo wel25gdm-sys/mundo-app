@@ -7,6 +7,9 @@ const https = require("https");
 const ORIGIN_HOST = "portal-de-jogos-e-apps.onrender.com";
 const PUBLIC_HOST = "mundo-app.onrender.com";
 const TIMEOUT_MS = 60000; // o serviço principal grátis pode demorar a acordar
+// Conexões reaproveitadas com o serviço principal: sem handshake TLS novo
+// a cada arquivo (página, app.js, catálogo e capas abrem mais rápido).
+const agent = new https.Agent({ keepAlive: true, maxSockets: 32, keepAliveMsecs: 30000 });
 
 const HOP_HEADERS = new Set([
   "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
@@ -58,7 +61,7 @@ const server = http.createServer((req, res) => {
     ? `${req.headers["x-forwarded-for"]}, ${clientIp}` : clientIp;
 
   const upstream = https.request(
-    { host: ORIGIN_HOST, port: 443, method: req.method, path: req.url, headers, timeout: TIMEOUT_MS },
+    { host: ORIGIN_HOST, port: 443, method: req.method, path: req.url, headers, timeout: TIMEOUT_MS, agent },
     (up) => {
       const outHeaders = {};
       for (const [name, value] of Object.entries(up.headers)) {
